@@ -30,11 +30,6 @@ import androidx.core.content.ContextCompat
 import com.mahaboob.camerademo.ui.theme.CameraDemoTheme
 import java.io.File
 
-//import androidx.camera.core.Preview
-//import androidx.camera.view.PreviewView
-//import androidx.camera.lifecycle.ProcessCameraProvider
-//import androidx.camera.core.CameraSelector
-
 
 class MainActivity : ComponentActivity() {
 
