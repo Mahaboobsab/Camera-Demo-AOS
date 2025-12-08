@@ -65,6 +65,11 @@ fun CameraScreen() {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
+    //val imageCapture = remember { ImageCapture.Builder().build() }
+
+    var camera by remember { mutableStateOf<androidx.camera.core.Camera?>(null) }
+    var isTorchOn by remember { mutableStateOf(false) }
+
     val imageCapture = remember {
         ImageCapture.Builder().build()
     }
@@ -75,8 +80,8 @@ fun CameraScreen() {
         AndroidView(
             factory = { ctx ->
                 val previewView = PreviewView(ctx)
-
                 val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
+
                 cameraProviderFuture.addListener({
                     val cameraProvider = cameraProviderFuture.get()
 
@@ -85,7 +90,8 @@ fun CameraScreen() {
                     }
 
                     cameraProvider.unbindAll()
-                    cameraProvider.bindToLifecycle(
+
+                    camera = cameraProvider.bindToLifecycle(
                         lifecycleOwner,
                         CameraSelector.DEFAULT_BACK_CAMERA,
                         preview,
@@ -101,19 +107,30 @@ fun CameraScreen() {
                 .weight(1f)
         )
 
-        // ---- CAPTURE BUTTON ----
         Button(
             onClick = {
                 takePhoto(context, imageCapture)
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 24.dp) // move above bottom
-                .height(60.dp)                                  // increase height
+                .padding(horizontal = 16.dp, vertical = 24.dp)
+                .height(60.dp)
         ) {
             Text("Capture Photo")
         }
 
+        Button(
+            onClick = {
+                isTorchOn = !isTorchOn
+                camera?.cameraControl?.enableTorch(isTorchOn)
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 24.dp)
+                .height(60.dp)
+        ) {
+            Text(if (isTorchOn) "Turn OFF Torch" else "Turn ON Torch")
+        }
     }
 }
 
